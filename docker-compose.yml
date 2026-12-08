@@ -1,0 +1,15 @@
+services:
+  api:
+    build: .
+    environment:
+      LOJA01_OTEL_ENVIRONMENT: development
+      LOJA01_OTEL_SERVICE_NAME: loja01-payments
+      LOJA01_OTEL_API_KEY: ${LOJA01_OTEL_API_KEY:-dev-key-change-me}
+      LOJA01_OTEL_TRACING_ENABLED: "true"
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 3s
+      retries: 3

@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="540" viewBox="0 0 980 540" role="img" aria-labelledby="title desc">
+  <title id="title">Observabilidade do serviço de pagamentos da loja_01</title>
+  <desc id="desc">O cliente chama a API FastAPI com X-API-Key. O caso de uso ProcessPayment autoriza no gateway e grava em memória. A API emite logs JSON para um coletor e Loki, métricas Prometheus para scrape, e spans para o OTel Collector e o backend de tracing.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+  </defs>
+  <style>
+    .box { fill: #ffffff; stroke: #1f2937; stroke-width: 2; rx: 10; }
+    .box-api { fill: #eef2ff; stroke: #4338ca; stroke-width: 2; rx: 10; }
+    .box-signal { fill: #ecfdf5; stroke: #047857; stroke-width: 2; rx: 10; }
+    .box-store { fill: #fff7ed; stroke: #c2410c; stroke-width: 2; rx: 10; }
+    .label { font: 600 15px Segoe UI, Arial, sans-serif; fill: #111827; }
+    .sub { font: 12px Segoe UI, Arial, sans-serif; fill: #4b5563; }
+    .arrow { stroke: #374151; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+    .dashed { stroke: #6b7280; stroke-width: 2; fill: none; stroke-dasharray: 6 4; marker-end: url(#arrow); }
+    .note { font: 12px Segoe UI, Arial, sans-serif; fill: #6b7280; }
+  </style>
+
+  <text x="24" y="32" class="label" style="font-size:18px">loja_01 — pagamentos com logs, métricas e tracing</text>
+
+  <!-- Cliente -->
+  <rect x="24" y="80" width="150" height="72" class="box"/>
+  <text x="99" y="110" text-anchor="middle" class="label">Cliente</text>
+  <text x="99" y="130" text-anchor="middle" class="sub">X-API-Key</text>
+
+  <!-- API -->
+  <rect x="240" y="64" width="230" height="104" class="box-api"/>
+  <text x="355" y="90" text-anchor="middle" class="label">FastAPI</text>
+  <text x="355" y="110" text-anchor="middle" class="sub">auth + validação</text>
+  <text x="355" y="128" text-anchor="middle" class="sub">middleware: request_id</text>
+  <text x="355" y="146" text-anchor="middle" class="sub">métricas + log HTTP</text>
+
+  <!-- ProcessPayment -->
+  <rect x="240" y="228" width="230" height="92" class="box"/>
+  <text x="355" y="256" text-anchor="middle" class="label">ProcessPayment</text>
+  <text x="355" y="276" text-anchor="middle" class="sub">span payment.process</text>
+  <text x="355" y="294" text-anchor="middle" class="sub">record_payment + latency</text>
+
+  <!-- Gateway -->
+  <rect x="540" y="240" width="170" height="68" class="box-store"/>
+  <text x="625" y="268" text-anchor="middle" class="label">Gateway</text>
+  <text x="625" y="288" text-anchor="middle" class="sub">fake / adquirente</text>
+
+  <!-- Repositório -->
+  <rect x="540" y="84" width="170" height="64" class="box-store"/>
+  <text x="625" y="110" text-anchor="middle" class="label">Repositório</text>
+  <text x="625" y="130" text-anchor="middle" class="sub">memória (didático)</text>
+
+  <!-- Sinais -->
+  <rect x="760" y="70" width="190" height="92" class="box-signal"/>
+  <text x="855" y="96" text-anchor="middle" class="label">Logs JSON</text>
+  <text x="855" y="116" text-anchor="middle" class="sub">stdout → coletor</text>
+  <text x="855" y="134" text-anchor="middle" class="sub">PII redigida</text>
+  <text x="855" y="152" text-anchor="middle" class="sub">Loki / CloudWatch</text>
+
+  <rect x="760" y="200" width="190" height="92" class="box-signal"/>
+  <text x="855" y="226" text-anchor="middle" class="label">Métricas</text>
+  <text x="855" y="246" text-anchor="middle" class="sub">/metrics (API key)</text>
+  <text x="855" y="264" text-anchor="middle" class="sub">Prometheus scrape</text>
+  <text x="855" y="282" text-anchor="middle" class="sub">Grafana</text>
+
+  <rect x="760" y="330" width="190" height="92" class="box-signal"/>
+  <text x="855" y="356" text-anchor="middle" class="label">Traces</text>
+  <text x="855" y="376" text-anchor="middle" class="sub">span payment.process</text>
+  <text x="855" y="394" text-anchor="middle" class="sub">OTel Collector</text>
+  <text x="855" y="412" text-anchor="middle" class="sub">Tempo / Jaeger</text>
+
+  <!-- Setas principais -->
+  <line x1="174" y1="116" x2="236" y2="116" class="arrow"/>
+  <line x1="355" y1="168" x2="355" y2="224" class="arrow"/>
+  <line x1="470" y1="258" x2="536" y2="270" class="arrow"/>
+  <line x1="470" y1="290" x2="536" y2="128" class="arrow"/>
+  <text x="478" y="240" class="note">save</text>
+
+  <!-- API -> sinais -->
+  <line x1="470" y1="96" x2="756" y2="106" class="arrow"/>
+  <line x1="470" y1="130" x2="756" y2="236" class="arrow"/>
+  <line x1="470" y1="150" x2="756" y2="360" class="dashed"/>
+  <text x="560" y="186" class="note">trace via processamento</text>
+
+  <!-- Correlação -->
+  <text x="24" y="392" class="note">Correlação: X-Request-ID (resposta + log HTTP) e payment_id (log de negócio + span) ligam métrica, log e trace.</text>
+  <text x="24" y="416" class="note">Segurança: PII redigida na origem; PAN em texto claro recusado; /metrics exige a mesma X-API-Key; 500 sem stack.</text>
+  <text x="24" y="440" class="note">Métricas: counter por status, histograma de latência, tráfego por método/rota/status, rota não casada = __unmatched__.</text>
+  <text x="24" y="464" class="note">Tracing: porta Tracer com NullTracer (custo zero) e OtelTracer (import tardio, nunca derruba a requisição).</text>
+</svg>
